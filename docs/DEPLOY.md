@@ -1,23 +1,30 @@
-# Deploying EduPredict AI (free)
+# Deploying EduPredict AI (free, no card)
 
 ```
-Browser ──> Vercel (web app) ──/api/*──> Render (FastAPI) ──> Render PostgreSQL
+Browser ──> Vercel project "edupredict"      (web app)
+                │  /api/*
+                ▼
+            Vercel project "edupredict-api"  (FastAPI as a Python function)
+                │
+                ▼
+            Neon                              (PostgreSQL)
 ```
 
-- **Render** runs the API and the database, set up from `render.yaml`.
-- **Vercel** hosts the web app and forwards every `/api/...` call to Render
-  (`frontend/vercel.json`). The browser only talks to one site, so there's no CORS setup.
+Two free accounts, neither asks for a card:
 
-Time needed: about 30 minutes. No credit card needed for either free plan.
+| Part | Service | Free plan |
+|---|---|---|
+| Database | **Neon** | No expiry. Pauses after 5 idle minutes, resumes in under a second |
+| API | **Vercel** (Python runtime) | Starts on demand; the first request after a quiet spell takes a few seconds |
+| Web app | **Vercel** | Hobby plan |
+
+Time needed: about 30 minutes.
 
 ---
 
-## Step 1. Put the project on GitHub
+## Step 0. Push the project to GitHub
 
-Both Render and Vercel deploy from a GitHub repository.
-
-1. Create a new **empty** repository on github.com, for example `edupredict-ai` (no README).
-2. In the project folder:
+Vercel deploys from GitHub. If the project isn't there yet:
 
 ```bash
 git init
@@ -28,65 +35,119 @@ git remote add origin https://github.com/YOUR-USERNAME/edupredict-ai.git
 git push -u origin main
 ```
 
-Check that `backend/ml/artifacts/` (the trained model files) was pushed. The API needs it.
+Check on github.com that `backend/ml/artifacts/` (the trained model files) is there.
 
-## Step 2. Deploy the API and database on Render
+## Step 1. Create the database on Neon
 
-1. Sign in at **render.com** with your GitHub account.
-2. Click **New** → **Blueprint**.
-3. Pick your `edupredict-ai` repository. Render reads `render.yaml` and lists two things:
-   **edupredict-api** (web service) and **edupredict-db** (PostgreSQL).
-4. Click **Apply** (or **Deploy Blueprint**).
-5. Wait for the build, usually 5–10 minutes the first time. The log ends with
-   `Application startup complete`.
-6. Open the service. Its address is at the top, for example
-   `https://edupredict-api.onrender.com`. Visit `<that address>/api/health`.
-   You should see `{"status":"ok"}`.
+1. Sign up at **neon.com**.
+2. Create a project: name `edupredict`, region **AWS Asia Pacific (Singapore)**.
+   When asked what else your app needs, choose **Just Postgres for now**.
+3. On the dashboard, click **Connect**, turn **Connection pooling off**, and copy the string:
+   ```
+   postgresql://neondb_owner:AbC123...@ep-xxxx.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+   ```
+   **It contains the database password. Keep it private and never commit it.**
 
-> If Render gave a different address (for example `edupredict-api-x7k2.onrender.com`),
-> open `frontend/vercel.json`, replace `https://edupredict-api.onrender.com` with your
-> address, then commit and push.
+## Step 2. Create the tables and demo data (from your laptop, once)
 
-## Step 3. Deploy the web app on Vercel
+Vercel functions can't run setup steps, so you fill the Neon database from your own machine.
+In PowerShell:
 
-1. Sign in at **vercel.com** with your GitHub account.
-2. Click **Add New** → **Project** and import `edupredict-ai`.
-3. Set **Root Directory** to `frontend`. Vercel detects **Vite** by itself.
-4. Click **Deploy**. It takes about a minute.
-5. Open the address Vercel shows, for example `https://edupredict-ai.vercel.app`.
+```powershell
+cd backend
+.venv\Scripts\activate
+$env:DATABASE_URL = "PASTE-THE-NEON-STRING-HERE"
+python -m scripts.seed
+Remove-Item Env:DATABASE_URL
+```
 
-## Step 4. Check it works
+You should see `Seeded 4 users, 3 classes, 80 students; scored 80.` The last line makes your
+terminal go back to your local database.
 
-1. Open the Vercel address. If the API was asleep, you'll see **"Waking up the server"**
-   for up to a minute. That's normal on the free plan.
-2. Click **Teacher** under "Exploring the demo?". You should land on the caseload.
-3. Open a student and the **Model card** to confirm charts load.
+> Run `python -m scripts.seed` without `--reset` here. `--reset` deletes everything first.
 
-From now on, every `git push` to `main` redeploys both automatically.
+## Step 3. Deploy the API on Vercel
+
+1. Sign in at **vercel.com** with GitHub.
+2. **Add New** → **Project** → import `edupredict-ai`.
+3. Set:
+   - **Project Name:** `edupredict-api`
+   - **Root Directory:** `backend`
+   - **Framework Preset:** FastAPI (Vercel usually detects it; otherwise choose **Other**)
+4. Open **Environment Variables** and add:
+
+   | Name | Value |
+   |---|---|
+   | `DATABASE_URL` | the Neon string from Step 1 |
+   | `SECRET_KEY` | a long random string (see below) |
+
+   Make a random string:
+   ```powershell
+   python -c "import secrets; print(secrets.token_urlsafe(48))"
+   ```
+5. Click **Deploy**. The build installs the ML libraries and takes a few minutes.
+6. Open `https://edupredict-api.vercel.app/api/health`. You should see `{"status":"ok"}`.
+
+> **If Vercel gave a different address** (for example `edupredict-api-abc123.vercel.app`,
+> when the name is taken), use that address in Step 4.
+
+## Step 4. Point the web app at your API
+
+Open `frontend/vercel.json`. If your API address isn't `https://edupredict-api.vercel.app`,
+change the first `destination` to yours:
+
+```json
+"destination": "https://YOUR-API-ADDRESS.vercel.app/api/:path*"
+```
+
+Commit and push if you changed it.
+
+## Step 5. Deploy the web app on Vercel
+
+1. **Add New** → **Project** → import `edupredict-ai` **again** (a second project from the same repo).
+2. Set:
+   - **Project Name:** `edupredict`
+   - **Root Directory:** `frontend`
+   - **Framework Preset:** Vite (detected)
+3. Click **Deploy**.
+4. Open the address, for example `https://edupredict.vercel.app`.
+
+## Step 6. Check it works
+
+1. Open the web app and click **Teacher** under "Exploring the demo?".
+2. You should land on the caseload. Open a student and the **Model card**.
+3. Refresh on a student page (for example `/students/5`). It should still load.
+
+This address is the link for your CV.
 
 ---
 
-## Free plan limits
+## Updating later
 
-| Limit | What it means here | What to do |
-|---|---|---|
-| The API sleeps after 15 idle minutes | First visit after a break takes up to a minute | The login page shows a message while it wakes |
-| Free database is **deleted 30 days after creation** (14-day grace) | Demo data disappears | Render dashboard → delete `edupredict-db` → Blueprints → **Manual Sync**. A new database is made and demo data is added again automatically |
-| One free database per account | — | Don't create others on the same account |
+| What changed | What to do |
+|---|---|
+| Frontend or backend code | `git push`. Both Vercel projects redeploy automatically |
+| Database tables (a new Alembic migration) | From your laptop: set `$env:DATABASE_URL` to the Neon string, run `alembic upgrade head`, then remove the variable. Push the code too |
 
-## Before showing it to people
+## Things to know
 
 - **The demo accounts are public.** Anyone with the link can sign in as admin and change data.
-  That's fine for a portfolio demo with made-up data. If that becomes a problem, change the
-  demo passwords from the People page.
-- **Never put real student data on the free plan.** It's a demo environment.
-- `SECRET_KEY` is generated by Render automatically. You don't need to set it.
+  That's fine for synthetic demo data. Change the demo passwords from **People** if needed.
+- **Never put real student data here.** These are free demo environments.
+- **Starting the demo data fresh:** from your laptop with `$env:DATABASE_URL` set to Neon,
+  run `python -m scripts.seed --reset`.
 
 ## Troubleshooting
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| Render build fails on `pip install` | A package couldn't install | Check the log for the package name; make sure `PYTHON_VERSION` is `3.12.8` in the service's Environment tab |
-| Render says "health check failed" | API crashed on start | Open **Logs**. Usually a missing `ml/artifacts` folder, so retrain locally and push it |
-| Web app loads, but login says "Couldn't reach the API" for over 2 minutes | Wrong address in `vercel.json` | Fix the address (Step 2 note), push, wait for Vercel to redeploy |
-| Refreshing a page like `/students/5` shows a 404 | Missing app-page rewrite | Make sure `frontend/vercel.json` is committed |
+| API build fails: function larger than the size limit | Extra files uploaded | Check `backend/.vercelignore` is committed |
+| `/api/health` works but sign-in gives "The API hit an error" | Database empty or `DATABASE_URL` wrong | Redo Step 2; check the variable in the API project's **Settings → Environment Variables**, then **Redeploy** |
+| API logs mention `No such file ... risk_model.joblib` | Model files not on GitHub | In `backend/`, run `python -m ml.train`, commit `ml/artifacts/`, push |
+| Web app says "Couldn't reach the API" | Wrong address in `vercel.json` | Fix Step 4 and push |
+| `python -m scripts.seed` can't connect to Neon | String copied with pooling on, or a missing part | Copy it again from **Connect** with pooling off |
+
+## Other options
+
+- `render.yaml` deploys on Render instead (asks for a card for verification).
+- `docker compose up --build` runs everything on one machine with Docker.

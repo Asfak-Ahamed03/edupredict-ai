@@ -77,7 +77,7 @@ You need **Python 3.11+** and **Node 20+**.
 cd backend
 python -m venv .venv
 # Windows: .venv\Scripts\activate     macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt     # runtime + test tools
 cp .env.example .env                       # Windows: copy .env.example .env
 
 python -m ml.generate_synthetic_data       # creates ml/data/synthetic_students.csv
@@ -130,7 +130,7 @@ alembic revision --autogenerate -m "add x"        # after changing app/models.py
 
 ### Deploy (free)
 
-Render for the API and PostgreSQL, Vercel for the web app. Step by step: `docs/DEPLOY.md`.
+No card needed: Neon (PostgreSQL) and Vercel (web app and API). Step by step: `docs/DEPLOY.md`.
 
 ### Continuous integration
 

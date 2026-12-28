@@ -70,7 +70,7 @@ export default function Login() {
             {waking && !error && (
               <div role="status" className="flex animate-enter gap-3 rounded-control border border-line bg-surface px-3.5 py-3 text-[13px] leading-5 text-ink-2 shadow-panel">
                 <span aria-hidden className="mt-0.5 size-4 shrink-0 animate-spin rounded-full border-2 border-line-strong border-t-accent" />
-                <span><strong className="font-medium text-ink">Waking up the server.</strong> The free hosting plan sleeps after 15 quiet minutes, so this can take up to a minute. You can sign in meanwhile.</span>
+                <span><strong className="font-medium text-ink">Waking up the server.</strong> On the free plan the first request after a quiet spell takes a few seconds. You can sign in meanwhile.</span>
               </div>
             )}
             {error && <Notice tone="error">{error}</Notice>}

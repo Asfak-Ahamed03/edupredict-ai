@@ -6,7 +6,9 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from app.core.config import settings
 
 _connect_args = {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
-engine = create_engine(settings.database_url, connect_args=_connect_args)
+# pool_pre_ping: hosted databases (Neon, Render) close idle connections or pause when idle.
+# Checking each connection before use replaces dead ones instead of failing the request.
+engine = create_engine(settings.database_url, connect_args=_connect_args, pool_pre_ping=True, pool_recycle=300)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 

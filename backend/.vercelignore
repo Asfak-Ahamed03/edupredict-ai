@@ -1,0 +1,14 @@
+# Not needed by the running API; keeps the Vercel function small.
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.db
+.env
+.pytest_cache/
+tests/
+ml/data/
+Dockerfile
+.dockerignore
+docker-entrypoint.sh
+requirements-dev.txt

@@ -1,0 +1,7 @@
+# Everything for local development: runtime + tests + the real-data experiment.
+#   pip install -r requirements-dev.txt
+-r requirements.txt
+
+pytest>=8.0
+httpx>=0.27          # used by FastAPI's TestClient
+ucimlrepo>=0.0.7     # downloads the real UCI dataset for ml/uci_experiment.py
