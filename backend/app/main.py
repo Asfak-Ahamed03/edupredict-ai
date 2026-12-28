@@ -32,5 +32,27 @@ app.include_router(admin.router)
 
 
 @app.get("/api/health")
-def health():
-    return {"status": "ok"}
+def health(check: str | None = None):
+    """Liveness check. `?check=db` also tests the database, for diagnosing a deployment.
+
+    It reports only the database type, whether a query works and the kind of error.
+    Connection strings and passwords are never included.
+    """
+    if check != "db":
+        return {"status": "ok"}
+    import re
+
+    from sqlalchemy import text
+
+    from app.core.database import engine
+
+    info = {"status": "ok", "database_type": engine.dialect.name}
+    try:
+        with engine.connect() as conn:
+            info["users"] = conn.execute(text("SELECT count(*) FROM users")).scalar()
+        info["database"] = "ok"
+    except Exception as e:  # noqa: BLE001  (diagnostic endpoint: report any failure)
+        message = str(e).splitlines()[0] if str(e) else ""
+        message = re.sub(r"\w+://[^\s]+", "[connection string hidden]", message)
+        info.update(status="error", database="error", error_type=type(e).__name__, error=message[:200])
+    return info

@@ -213,3 +213,20 @@ def test_risk_history_and_thresholds(teacher):
 def test_api_responses_are_never_cached(teacher):
     for path in ["/api/health", "/api/students", "/api/overview"]:
         assert client.get(path, headers=teacher).headers["cache-control"] == "no-store"
+
+
+def test_health_db_check_reports_without_secrets():
+    d = client.get("/api/health?check=db").json()
+    assert d["database"] == "ok" and d["users"] >= 4
+    assert client.get("/api/health").json() == {"status": "ok"}
+
+
+def test_health_db_check_hides_connection_details(monkeypatch):
+    from sqlalchemy import create_engine
+
+    import app.core.database as database
+    bad = create_engine("postgresql+psycopg://someone:s3cret-pass@127.0.0.1:1/nodb")
+    monkeypatch.setattr(database, "engine", bad)
+    d = client.get("/api/health?check=db").json()
+    assert d["database"] == "error" and d["error_type"] == "OperationalError"
+    assert "s3cret-pass" not in str(d)

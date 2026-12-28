@@ -36,7 +36,7 @@ export default function Login() {
       const creds = (err as Error).message === "Incorrect email or password";
       const status = err instanceof ApiError ? err.status : 0;
       setError(creds ? "That email and password don't match. Check both and try again."
-        : status === 500 ? "The API hit an error while signing you in. Look at the terminal running uvicorn for the cause."
+        : status === 500 ? "The API hit an error while signing you in. Its logs show the cause (locally: the uvicorn terminal; on Vercel: the API project's Logs tab)."
         : status > 500 || status === 0 ? "Couldn't reach the API. In the backend folder run: uvicorn app.main:app --reload, then try again."
         : `Sign-in failed (${status}): ${(err as Error).message}`);
       if (creds) setFieldErr({ email: " ", password: " " });
