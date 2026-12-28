@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.env
+*.db
+.pytest_cache/
+backend/ml/data/uci_697.csv
+# Node
+node_modules/
+dist/
+.env.local
+# OS / editors
+.DS_Store
+.vscode/
+.idea/

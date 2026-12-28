@@ -1,0 +1,321 @@
+{
+  "version": "v20261227-184212",
+  "trained_at": "2026-12-27T18:42:12.898068+00:00",
+  "data_source": "synthetic (ml/generate_synthetic_data.py) \u2014 not real student data",
+  "n_train": 3200,
+  "n_test": 800,
+  "features": [
+    "attendance_rate",
+    "assessment_avg",
+    "assignment_submission_rate",
+    "previous_gpa",
+    "consecutive_absences",
+    "assessment_trend"
+  ],
+  "thresholds": {
+    "review": 0.2552,
+    "high": 0.4658,
+    "target_recall": 0.8,
+    "target_precision": 0.75
+  },
+  "classification": {
+    "selected": "logistic_regression",
+    "calibrated": true,
+    "cv": {
+      "logistic_regression": {
+        "roc_auc_mean": 0.9097,
+        "roc_auc_std": 0.0106
+      },
+      "decision_tree": {
+        "roc_auc_mean": 0.867,
+        "roc_auc_std": 0.012
+      },
+      "random_forest": {
+        "roc_auc_mean": 0.9009,
+        "roc_auc_std": 0.0114
+      },
+      "gradient_boosting": {
+        "roc_auc_mean": 0.8981,
+        "roc_auc_std": 0.0089
+      }
+    },
+    "test": {
+      "roc_auc": 0.8771,
+      "threshold": 0.2552,
+      "precision": 0.5551,
+      "recall": 0.7572,
+      "f1": 0.6406,
+      "flagged_share": 0.295,
+      "confusion_matrix": [
+        [
+          522,
+          105
+        ],
+        [
+          42,
+          131
+        ]
+      ]
+    },
+    "test_at_high": {
+      "threshold": 0.4658,
+      "precision": 0.6846,
+      "recall": 0.5896,
+      "f1": 0.6335,
+      "flagged_share": 0.1862,
+      "confusion_matrix": [
+        [
+          580,
+          47
+        ],
+        [
+          71,
+          102
+        ]
+      ]
+    },
+    "test_at_default": {
+      "threshold": 0.5,
+      "precision": 0.7143,
+      "recall": 0.578,
+      "f1": 0.639,
+      "flagged_share": 0.175,
+      "confusion_matrix": [
+        [
+          587,
+          40
+        ],
+        [
+          73,
+          100
+        ]
+      ]
+    },
+    "sweep": [
+      {
+        "threshold": 0.05,
+        "precision": 0.3417,
+        "recall": 0.948,
+        "flagged_share": 0.6
+      },
+      {
+        "threshold": 0.1,
+        "precision": 0.3984,
+        "recall": 0.8728,
+        "flagged_share": 0.4738
+      },
+      {
+        "threshold": 0.15,
+        "precision": 0.4451,
+        "recall": 0.8439,
+        "flagged_share": 0.41
+      },
+      {
+        "threshold": 0.2,
+        "precision": 0.4879,
+        "recall": 0.815,
+        "flagged_share": 0.3613
+      },
+      {
+        "threshold": 0.25,
+        "precision": 0.5432,
+        "recall": 0.763,
+        "flagged_share": 0.3038
+      },
+      {
+        "threshold": 0.3,
+        "precision": 0.5915,
+        "recall": 0.7283,
+        "flagged_share": 0.2662
+      },
+      {
+        "threshold": 0.35,
+        "precision": 0.6339,
+        "recall": 0.6705,
+        "flagged_share": 0.2288
+      },
+      {
+        "threshold": 0.4,
+        "precision": 0.6687,
+        "recall": 0.6416,
+        "flagged_share": 0.2075
+      },
+      {
+        "threshold": 0.45,
+        "precision": 0.6908,
+        "recall": 0.6069,
+        "flagged_share": 0.19
+      },
+      {
+        "threshold": 0.5,
+        "precision": 0.7143,
+        "recall": 0.578,
+        "flagged_share": 0.175
+      },
+      {
+        "threshold": 0.55,
+        "precision": 0.7438,
+        "recall": 0.5202,
+        "flagged_share": 0.1512
+      },
+      {
+        "threshold": 0.6,
+        "precision": 0.7477,
+        "recall": 0.4624,
+        "flagged_share": 0.1338
+      },
+      {
+        "threshold": 0.65,
+        "precision": 0.7802,
+        "recall": 0.4104,
+        "flagged_share": 0.1138
+      },
+      {
+        "threshold": 0.7,
+        "precision": 0.8333,
+        "recall": 0.3757,
+        "flagged_share": 0.0975
+      },
+      {
+        "threshold": 0.75,
+        "precision": 0.8333,
+        "recall": 0.3468,
+        "flagged_share": 0.09
+      },
+      {
+        "threshold": 0.8,
+        "precision": 0.8333,
+        "recall": 0.289,
+        "flagged_share": 0.075
+      },
+      {
+        "threshold": 0.85,
+        "precision": 0.95,
+        "recall": 0.2197,
+        "flagged_share": 0.05
+      },
+      {
+        "threshold": 0.9,
+        "precision": 0.96,
+        "recall": 0.1387,
+        "flagged_share": 0.0312
+      },
+      {
+        "threshold": 0.95,
+        "precision": 1.0,
+        "recall": 0.0867,
+        "flagged_share": 0.0187
+      }
+    ],
+    "calibration": {
+      "method": "sigmoid (Platt scaling), 5-fold",
+      "brier_before": 0.1055,
+      "brier_after": 0.1053,
+      "curve_before": [
+        {
+          "predicted": 0.002,
+          "observed": 0.0
+        },
+        {
+          "predicted": 0.007,
+          "observed": 0.037
+        },
+        {
+          "predicted": 0.019,
+          "observed": 0.0
+        },
+        {
+          "predicted": 0.035,
+          "observed": 0.075
+        },
+        {
+          "predicted": 0.064,
+          "observed": 0.1
+        },
+        {
+          "predicted": 0.115,
+          "observed": 0.15
+        },
+        {
+          "predicted": 0.206,
+          "observed": 0.163
+        },
+        {
+          "predicted": 0.325,
+          "observed": 0.275
+        },
+        {
+          "predicted": 0.559,
+          "observed": 0.525
+        },
+        {
+          "predicted": 0.867,
+          "observed": 0.838
+        }
+      ],
+      "curve_after": [
+        {
+          "predicted": 0.002,
+          "observed": 0.0
+        },
+        {
+          "predicted": 0.009,
+          "observed": 0.037
+        },
+        {
+          "predicted": 0.021,
+          "observed": 0.0
+        },
+        {
+          "predicted": 0.038,
+          "observed": 0.075
+        },
+        {
+          "predicted": 0.067,
+          "observed": 0.1
+        },
+        {
+          "predicted": 0.118,
+          "observed": 0.15
+        },
+        {
+          "predicted": 0.207,
+          "observed": 0.15
+        },
+        {
+          "predicted": 0.324,
+          "observed": 0.287
+        },
+        {
+          "predicted": 0.553,
+          "observed": 0.525
+        },
+        {
+          "predicted": 0.858,
+          "observed": 0.838
+        }
+      ]
+    }
+  },
+  "regression": {
+    "selected": "linear_regression",
+    "cv": {
+      "linear_regression": {
+        "mae_mean": 4.762,
+        "mae_std": 0.173
+      },
+      "random_forest": {
+        "mae_mean": 4.977,
+        "mae_std": 0.177
+      },
+      "gradient_boosting": {
+        "mae_mean": 4.868,
+        "mae_std": 0.187
+      }
+    },
+    "test": {
+      "mae": 4.499,
+      "r2": 0.8786
+    }
+  }
+}

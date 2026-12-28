@@ -1,0 +1,42 @@
+# Run the whole app:   docker compose up --build
+# Then open:           http://localhost:8080
+#
+# Only the database:   docker compose up -d db
+#   (for local development with uvicorn + npm run dev, using
+#    DATABASE_URL=postgresql+psycopg://edupredict:edupredict@localhost:5432/edupredict)
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: edupredict
+      POSTGRES_PASSWORD: edupredict
+      POSTGRES_DB: edupredict
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U edupredict -d edupredict"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://edupredict:edupredict@db:5432/edupredict
+      SECRET_KEY: ${SECRET_KEY:-change-this-to-a-long-random-string-before-sharing}
+      CORS_ORIGINS: '["http://localhost:8080"]'
+      SEED_DEMO: ${SEED_DEMO:-true}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    ports: ["8080:80"]
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:

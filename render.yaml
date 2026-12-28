@@ -1,0 +1,34 @@
+# Render Blueprint: creates the API and its PostgreSQL database in one step.
+# Render dashboard -> New -> Blueprint -> pick this repository.
+#
+# Free plan notes: the API sleeps after 15 idle minutes (first request then takes
+# about a minute), and a free database is deleted 30 days after creation unless upgraded.
+
+services:
+  - type: web
+    name: edupredict-api
+    runtime: python
+    region: singapore
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: sh docker-entrypoint.sh      # migrations, demo data if empty, then uvicorn on $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: edupredict-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SEED_DEMO
+        value: "true"
+
+databases:
+  - name: edupredict-db
+    plan: free
+    region: singapore
+    databaseName: edupredict
+    user: edupredict
